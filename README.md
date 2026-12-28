@@ -14,7 +14,7 @@ It only reads `.replay` files. It does not touch the game, its memory or your Ep
 
 1. In Fortnite: **Settings → Game → Replays → Record Replays: On**.
 2. Download `ChestTracker.exe` from [Releases](https://github.com/thedackss/chest-tracker/releases) and run it.
-   If Windows says "Windows protected your PC" (unsigned or still-new exe): **More info → Run anyway**.
+   If Windows says "Windows protected your PC" (the exe is not signed): **More info → Run anyway**.
 3. On the welcome screen, type where your "Open treasure chests" quest is right now, so the counts start from there.
 4. Play. Each match is counted a few seconds after it ends.
 
@@ -51,16 +51,6 @@ The optional **Overlay for OBS** (Settings → Streaming, off by default) serves
 `http://localhost:28282/overlay` so OBS can show them. It only listens on this PC (127.0.0.1) and refuses requests
 addressed to anything other than `localhost`; nothing is reachable from your network or the internet.
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- Committers and reviewers: [thedackss](https://github.com/thedackss)
-- Approvers: [thedackss](https://github.com/thedackss)
-
-Release exes are built from this repository by [GitHub Actions](.github/workflows/release.yml) and each signing is approved by hand.
-Changes from people outside the team (pull requests) are reviewed before they are merged.
-
 ## Build
 
 Needs the .NET 10 SDK (Linux or Windows).
@@ -69,6 +59,8 @@ Needs the .NET 10 SDK (Linux or Windows).
 ./publish.sh                     # -> dist/ChestTracker.exe
 dotnet run --project tools/scan -- <replay or folder> [--start N]   # per-match counts, any OS
 ```
+
+Release exes are built from this repository by [GitHub Actions](.github/workflows/release.yml) when a version tag is pushed.
 
 `tools/make-icon.ps1` regenerates the app icon (Windows).
 `ChestTracker.exe --data <test folder> --preview <folder>` saves screenshots of the overlay and every window (dark and light).

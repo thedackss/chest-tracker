@@ -1,6 +1,5 @@
 # Builds ChestTracker.exe on a GitHub-hosted runner. A pushed tag vX.Y.Z also publishes a GitHub release.
-# Signing turns on once the SignPath repository variables and secret exist (see .signpath/README.md);
-# until then the release gets the unsigned exe.
+# The exe is not signed.
 name: release
 
 on:
@@ -9,7 +8,6 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: write
 
 jobs:
@@ -35,33 +33,11 @@ jobs:
       - name: build
         run: ./publish.sh -p:Version=${{ steps.version.outputs.version }}
 
-      - name: upload unsigned exe
-        id: upload
+      - name: upload exe
         uses: actions/upload-artifact@v7
         with:
-          name: ChestTracker-unsigned
+          name: ChestTracker
           path: dist/ChestTracker.exe
-
-      - name: sign (SignPath)
-        if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: chest-tracker
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: exe
-          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
-          wait-for-completion: true
-          # Each release is approved by hand on signpath.io.
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-          parameters: |
-            version: "${{ steps.version.outputs.version }}"
-
-      - name: use signed exe
-        if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        run: cp signed/ChestTracker.exe dist/ChestTracker.exe
 
       - name: checksum
         run: cd dist && sha256sum ChestTracker.exe > ChestTracker.exe.sha256 && cat ChestTracker.exe.sha256
@@ -72,5 +48,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/ChestTracker.exe dist/ChestTracker.exe.sha256 \
-            --title "chest-tracker ${{ steps.version.outputs.version }}" --generate-notes --verify-tag \
-            --notes "**Code signing policy:** free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [code signing policy](https://github.com/thedackss/chest-tracker#code-signing-policy)."
+            --title "chest-tracker ${{ steps.version.outputs.version }}" --generate-notes --verify-tag
